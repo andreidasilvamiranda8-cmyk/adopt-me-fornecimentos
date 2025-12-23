@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adopt Me Fornecimentos</title>
+
+<style>
+:root{
+  --bg1:#dcdcdc; /* fundo cinza claro */
+  --card:#fff; 
+  --text:#333;
+  --gold:#c49b34; /* cor dourada */
+  --header-bg:#000; /* fundo do header preto */
+  --footer-bg:#000; /* fundo do footer preto */
+}
+body.dark{
+  --bg1:#f0e6d2;
+  --card:#fff8dc;
+  --text:#333;
+}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg1);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* 🎁 PRESENTE */
+.card{
+  background:var(--card);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 6px 15px rgba(0,0,0,.1);
+  position:relative;
+}
+.presente{
+  position:absolute;
+  top:-14px;
+  right:-14px;
+  width:46px;
+  height:46px;
+  background:linear-gradient(135deg,var(--gold),#b8860b);
+  border-radius:12px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  overflow:hidden;
+  box-shadow:0 0 15px rgba(196,155,52,.8);
+}
+.presente::before{
+  content:"💰";
+  font-size:26px;
+  position:absolute;
+  bottom:-28px;
+  animation:moedaAnim 5s infinite ease-in-out;
+}
+.presente::after{
+  content:"";
+  position:absolute;
+  top:0;
+  width:100%;
+  height:14px;
+  background:linear-gradient(135deg,#ffd700,#c49b34);
+  border-radius:12px 12px 6px 6px;
+  animation:tampa 5s infinite ease-in-out;
+}
+@keyframes moedaAnim{
+  0%,100%{bottom:-28px}
+  40%,60%{bottom:10px}
+}
+@keyframes tampa{
+  0%,100%{transform:translateY(0)}
+  40%,60%{transform:translateY(-10px) rotate(-15deg)}
+}
+
+/* BOTÃO DARK MODE */
+.toggle{
+  position:absolute;
+  top:15px;
+  right:15px;
+  background:rgba(0,0,0,.2);
+  border:none;
+  color:var(--gold);
+  padding:6px 10px;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+header{
+  text-align:center;
+  padding:25px 15px;
+  background:var(--header-bg); /* fundo preto */
+  color:var(--gold);
+  position:relative;
+  z-index:2;
+}
+.online{
+  margin-top:10px;
+  background:rgba(255,215,0,.1);
+  display:inline-block;
+  padding:6px 14px;
+  border-radius:20px;
+  font-weight:bold;
+  color:var(--gold);
+}
+.status{font-size:14px;margin-top:6px;color:var(--gold);}
+.countdown{
+  margin-top:12px;
+  background:rgba(255,215,0,.15);
+  padding:10px;
+  border-radius:12px;
+  font-weight:bold;
+  color:var(--gold);
+}
+section{padding:15px;max-width:900px;margin:auto;position:relative;z-index:2;}
+h2{color:var(--gold)}
+.produto{border-bottom:1px solid #ccc;padding-bottom:10px;margin-bottom:10px;}
+.stock{font-weight:bold; opacity:1;}
+.extra{font-size:14px;opacity:.9;}
+button{
+  background:var(--gold);
+  color:#fff;
+  border:none;
+  padding:12px;
+  border-radius:12px;
+  font-size:16px;
+  width:100%;
+  cursor:pointer;
+}
+.pix-box{
+  background:#fff8dc;
+  padding:14px;
+  border-radius:10px;
+  font-weight:bold;
+  text-align:center;
+  font-size:18px;
+}
+.info-comprovante{
+  margin-top:12px;
+  font-size:14px;
+  font-weight:bold;
+  text-align:center;
+}
+footer{
+  text-align:center;
+  padding:20px;
+  background:var(--footer-bg); /* fundo preto */
+  color:var(--gold); /* texto dourado */
+  position:relative;
+  z-index:2;
+}
+footer p{
+  margin:4px 0;
+}
+
+/* FADE-IN PARA STOCK */
+@keyframes fadeInStock {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.stock.fade-in {
+  animation: fadeInStock 1.5s ease forwards;
+}
+
+/* TOAST MENSAGEM */
+#toast{
+  visibility:hidden;
+  min-width:200px;
+  background-color:#333;
+  color:#fff;
+  text-align:center;
+  border-radius:8px;
+  padding:12px;
+  position:fixed;
+  z-index:9999;
+  left:50%;
+  bottom:30px;
+  transform:translateX(-50%);
+  font-size:16px;
+}
+#toast.show{
+  visibility:visible;
+  animation:fadeInOut 3s;
+}
+@keyframes fadeInOut{
+  0%,100%{opacity:0;}
+  10%,90%{opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<header>
+<button class="toggle" onclick="toggleDark()" aria-label="Alternar Dark Mode">🌙</button>
+
+<h1>Adopt Me Fornecimentos 🕶️</h1>
+<div class="online">🔥 <span id="online">1000</span> pessoas online agora</div>
+<div class="status">👀 <span id="vendo">190</span> pessoas vendo agora</div>
+<p>⏰ Atendimento: 13h às 23h</p>
+<div class="countdown">⏳ Stock chegando em: <span id="contador">...</span></div>
+</header>
+
+<section>
+<div class="card">
+<div class="presente"></div>
+<h2>Sobre nós</h2>
+<p>Somos uma loja especializada em fornecimentos para o jogo <strong>Adopt Me</strong>, oferecendo contas e recursos com segurança, rapidez e preços justos.</p>
+<p>Nosso compromisso é entregar o melhor custo-benefício do mercado, com atendimento humanizado e total transparência.</p>
+</div>
+
+<div class="card">
+<div class="presente"></div>
+<h2>Nossos serviços</h2>
+<ul>
+<li>Venda de contas confiáveis</li>
+<li>Entrega rápida</li>
+<li>Suporte completo</li>
+<li>Middleman disponível</li>
+</ul>
+</div>
+
+<!-- PRODUTOS -->
+<div id="produtos"></div>
+
+<div class="card">
+<h2>Pagamento</h2>
+<div class="pix-box" id="pixKey">21972642294</div>
+<button onclick="copiarPix()">📋 Copiar Pix</button>
+<p class="info-comprovante">Após ter pago, envie o comprovante abaixo ⬇️</p>
+<button style="margin-top:10px"
+onclick="window.open('https://wa.me/5521972642294?text=Oi,%20paguei%20via%20Pix.%20Segue%20o%20comprovante:','_blank')">
+📲 Enviar comprovante no WhatsApp
+</button>
+</div>
+
+</section>
+
+<footer>
+<p><strong>Contato:</strong> andreidasilvamiranda8@gmail.com | 📞 +55 21 97264-2294</p>
+<p><strong>Feito por:</strong> Andrei da Silva Miranda</p>
+<p>&copy; 2025 - Adopt Me Fornecimentos</p>
+</footer>
+
+<div id="toast">Pix copiado!</div>
+
+<script>
+function toggleDark(){document.body.classList.toggle("dark");}
+
+// Copiar Pix
+function copiarPix(){
+  navigator.clipboard.writeText(document.getElementById("pixKey").innerText);
+  const toast = document.getElementById("toast");
+  toast.classList.add("show");
+  setTimeout(()=>{toast.classList.remove("show");},3000);
+}
+
+// Pessoas online
+const onlineSpan = document.getElementById("online");
+const vendoSpan = document.getElementById("vendo");
+let online = Math.floor(Math.random()*(1400-1000+1))+1000;
+let vendo = Math.floor(Math.random()*(275-190+1))+190;
+function atualizarPessoasSuave(){
+  online += Math.floor(Math.random()*5)-2;
+  vendo += Math.floor(Math.random()*5)-2;
+  if(online<1000) online=1000;
+  if(online>1400) online=1400;
+  if(vendo<190) vendo=190;
+  if(vendo>275) vendo=275;
+  onlineSpan.innerText=online;
+  vendoSpan.innerText=vendo;
+}
+setInterval(atualizarPessoasSuave,1000);
+
+// Produtos
+const produtosDefault = [
+  {id:1, nome:"1M Biscoitos", preco:4.99, stock:0},
+  {id:2, nome:"1.2M Biscoitos", preco:6.99, stock:0},
+  {id:3, nome:"1.7M Biscoitos", preco:7.50, stock:0},
+  {id:4, nome:"2M Biscoitos", preco:9.99, stock:0},
+  {id:5, nome:"2.7M Biscoitos", preco:15.99, stock:0}
+];
+
+let produtos = JSON.parse(localStorage.getItem("produtos")) || produtosDefault;
+
+function renderProdutos(){
+  const container = document.getElementById("produtos");
+  container.innerHTML = `<div class="card"><div class="presente"></div><h2>Opções de Compra 💰</h2></div>`;
+  const card = container.querySelector(".card");
+  produtos.forEach(p=>{
+    const div = document.createElement("div");
+    div.className = "produto";
+    div.innerHTML = `${p.nome} – <strong>R$ ${p.preco.toFixed(2)}</strong><br>
+      <span class="stock" data-stock="${p.stock}" style="color:${p.stock>0?"green":"red"}">(${p.stock}) stock</span>`;
+    card.appendChild(div);
+  });
+}
+renderProdutos();
+
+// Contador de stock
+let tempoStock = parseInt(localStorage.getItem("tempoStock")) || 3600;
+let contadorStock = tempoStock;
+
+const contador = document.getElementById("contador");
+function atualizarContador(){
+  const agora = new Date();
+  const alvo = new Date(agora.getTime() + contadorStock*1000);
+  const diff = alvo - agora;
+  const dias = Math.floor(diff / 86400000);
+  const horas = Math.floor(diff / 3600000) % 24;
+  const minutos = Math.floor(diff / 60000) % 60;
+  const segundos = Math.floor(diff / 1000) % 60;
+  contador.innerText = `${dias}d ${horas}h ${minutos}m ${segundos}s`;
+}
+setInterval(()=>{
+  contadorStock--;
+  if(contadorStock<=0){
+    produtos.forEach(p=>{
+      if(p.stock==0) p.stock = Math.floor(Math.random()*10)+1;
+    });
+    localStorage.setItem("produtos", JSON.stringify(produtos));
+    renderProdutos();
+    contadorStock = tempoStock;
+  }
+  atualizarContador();
+},1000);
+</script>
+
+</body>
+</html>
